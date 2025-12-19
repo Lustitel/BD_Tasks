@@ -1,0 +1,114 @@
+@startuml
+
+' Фон и цвета
+skinparam backgroundColor #004455
+skinparam defaultFontColor white
+
+skinparam class {
+  BackgroundColor #007f99
+  BorderColor     #ffffff
+  FontColor       white
+}
+
+skinparam rectangle {
+  BackgroundColor #007f99
+  BorderColor     #ffffff
+  FontColor       white
+}
+
+skinparam ArrowColor white
+
+' Сущности
+entity "Clients" as Clients {
+  id          : INTEGER <PK>
+  last_name    : VARCHAR(100)     | фамилия
+  first_name   : VARCHAR(100)     | имя
+  middle_name  : VARCHAR(100)     | отчество
+  phone_number : VARCHAR(20)      | телефон
+  email        : VARCHAR(100)     | e-mail
+  address      : VARCHAR(255)     | адрес клиента
+}
+
+entity "Directors" as Directors {
+  id          : INTEGER <PK>
+  last_name    : VARCHAR(100)
+  first_name   : VARCHAR(100)
+  middle_name  : VARCHAR(100)
+  phone_number : VARCHAR(20)
+  email        : VARCHAR(100)
+}
+
+entity "Masters" as Masters {
+  id           : INTEGER <PK>
+  last_name     : VARCHAR(100)
+  first_name    : VARCHAR(100)
+  middle_name   : VARCHAR(100)
+  phone_number  : VARCHAR(20)
+  email         : VARCHAR(100)
+  specialization: VARCHAR(120)    | вид техники: стиральные машины и т.п.
+  hire_date     : DATE            | дата приема на работу
+  director_id   : INTEGER <FK> --> Directors.id
+}
+
+entity "Suppliers" as Suppliers {
+  id           : INTEGER <PK>
+  name          : VARCHAR(150)    | название компании
+  contact_name  : VARCHAR(150)    | контактное лицо
+  phone_number  : VARCHAR(20)
+  email         : VARCHAR(100)
+  address       : VARCHAR(255)
+}
+
+entity "Devices" as Devices {
+  id            : INTEGER <PK>
+  device_type    : VARCHAR(100)   | тип устройства (холодильник и т.п.)
+  brand          : VARCHAR(100)   | марка
+  model          : VARCHAR(100)
+  serial_number  : VARCHAR(50)
+  manufacture_year : INTEGER      | год выпуска
+}
+
+entity "Orders" as Orders {
+  id           : INTEGER <PK>
+  client_id     : INTEGER <FK> --> Clients.id
+  master_id     : INTEGER <FK> --> Masters.id
+  device_id     : INTEGER <FK> --> Devices.id
+  received_at   : TIMESTAMP       | дата и время приема
+  promised_at   : TIMESTAMP       | обещанный срок готовности
+  completed_at  : TIMESTAMP       | фактическое завершение
+  status        : VARCHAR(30)     | принят, в_работе, готов, выдан
+  total_cost    : NUMERIC(10,2)   | общая стоимость
+  prepayment    : NUMERIC(10,2)   | предоплата
+  problem_desc  : TEXT            | описание проблемы со слов клиента
+  work_done     : TEXT            | выполненные работы
+}
+
+entity "Parts" as Parts {
+  id           : INTEGER <PK>
+  name          : VARCHAR(150)    | наименование детали
+  article       : VARCHAR(50)     | артикул
+  manufacturer  : VARCHAR(100)    | производитель
+  warranty_months : INTEGER       | гарантия в месяцах
+  unit_price    : NUMERIC(10,2)   | цена за единицу
+  supplier_id   : INTEGER <FK> --> Suppliers.id
+}
+
+entity "OrderParts" as OrderParts {
+  id        : INTEGER <PK>
+  order_id   : INTEGER <FK> --> Orders.id
+  part_id    : INTEGER <FK> --> Parts.id
+  quantity   : INTEGER           | количество деталей
+  discount   : NUMERIC(5,2)      | скидка в процентах
+  line_cost  : NUMERIC(10,2)     | стоимость запчастей для заказа с учетом их количества и скидки клиента
+}
+
+' Связи
+Clients   ||--o{ Orders      : places
+Masters   ||--o{ Orders      : performs
+Devices   ||--o{ Orders      : repaired_for
+Suppliers ||--o{ Parts       : provides
+Orders    ||--o{ OrderParts  : includes
+Parts     ||--o{ OrderParts  : used_in
+Directors ||--o{ Masters     : manages
+
+@enduml
